@@ -1,0 +1,121 @@
+<h1>Cadastro de Produtos</h1>
+
+<input type="text" placeholder="Digite o nome do produto" id="produto">
+<input type="number" placeholder="Digite o preço do produto" id="preco">
+<input type="number" placeholder="Digite a quantidade no estoque" id="quantidade">
+
+<button onclick="cadastrar()">Cadastrar</button>
+<button onclick="entrar()">Entrar</button>
+<button onclick="visualizar()">Visualizar</button>
+
+<div id="lista"></div>
+
+<script>
+    let _produtos = JSON.parse(localStorage.getItem('produtos')) || [];
+
+    function cadastrar() {
+        let nome = document.getElementById('produto').value;
+        let preco = Number(document.getElementById('preco').value);
+        let quantidade = Number(document.getElementById('quantidade').value);
+
+        let produto = {
+            nome,
+            preco,
+            quantidade
+        };
+
+        let existe = _produtos.some(l =>
+            l.nome === nome &&
+            l.preco === preco &&
+            l.quantidade === quantidade
+        );
+
+        if (existe) {
+            alert('O produto já foi cadastrado!');
+            return;
+        }
+
+        _produtos.push(produto);
+        localStorage.setItem('produtos', JSON.stringify(_produtos));
+
+        alert('Produto cadastrado com sucesso!');
+
+        document.getElementById('produto').value = '';
+        document.getElementById('preco').value = '';
+        document.getElementById('quantidade').value = '';
+
+        visualizar();
+        }
+
+    function visualizar() {
+        let lista = document.getElementById('lista');
+        lista.innerHTML = '';
+
+        _produtos.forEach((produto, i) => {
+            lista.innerHTML += `
+                <strong>Produto:</strong> ${produto.nome}<br>
+                <strong>Preço:</strong> R$ ${produto.preco}<br>
+                <strong>Quantidade:</strong> ${produto.quantidade}<br>
+
+                <button onclick="editar(${i})">Editar</button>
+                <button onclick="deletar(${i})">Deletar</button>
+
+                <hr>
+            `;
+            });
+            }
+
+    function editar(i) {
+        let novoProduto = prompt(
+            'Digite o novo nome do produto:',
+            _produtos[i].nome
+            );
+
+        let novoPreco = Number(prompt(
+            'Digite o novo preço:',
+            _produtos[i].preco
+           ));
+
+        let novaQuantidade = Number(prompt(
+            'Digite a nova quantidade:',
+            _produtos[i].quantidade
+           ));
+
+        if (novoProduto) {
+            _produtos[i].nome = novoProduto;
+            _produtos[i].preco = novoPreco;
+            _produtos[i].quantidade = novaQuantidade;
+
+            localStorage.setItem('produtos', JSON.stringify(_produtos));
+            visualizar();
+        }
+        }
+
+    function deletar(i) {
+        if (confirm('Deseja realmente deletar este produto?')) {
+            _produtos.splice(i, 1);
+            localStorage.setItem('produtos', JSON.stringify(_produtos));
+            visualizar();
+        }
+        }
+
+    function entrar() {
+        let nome = document.getElementById('produto').value;
+        let preco = Number(document.getElementById('preco').value);
+        let quantidade = Number(document.getElementById('quantidade').value);
+
+        let existe = _produtos.some(l =>
+            l.nome === nome &&
+            l.preco === preco &&
+            l.quantidade === quantidade
+        );
+
+        if (existe) {
+            alert('Produto encontrado!');
+        } else {
+            alert('Produto não encontrado!');
+        }
+        }
+
+    visualizar();
+</script>
